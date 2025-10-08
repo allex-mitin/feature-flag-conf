@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: backend-service
+
+logging:
+  level:
+    root: debug
+
+openfeature:
+  flagd:
+    host: localhost
+    port: 8181
+

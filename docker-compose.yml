@@ -1,0 +1,44 @@
+version: '3.9'
+
+services:
+
+  flag-manager-service:
+    build:
+      context: ./flag-manager-service
+    container_name: flag-manager-service
+    ports:
+      - "8180:8080"
+    networks:
+      - feature-flag-conf
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 5s
+      timeout: 5s
+
+
+  flagd:
+    image: ghcr.io/open-feature/flagd:latest
+    container_name: flagd
+    command: start --uri http://flag-manager-service:8080/flagd
+    restart: always
+    depends_on:
+      - flag-manager-service
+    ports:
+      - "8181:8013"
+      - "8182:8015"
+    networks:
+      - feature-flag-conf
+
+  backend-service:
+    build:
+      context: ./backend-service
+    container_name: backend-service
+    ports:
+      - "8280:8080"
+    environment:
+      - OPENFEATURE_FLAGD_HOST=flagd
+      - OPENFEATURE_FLAGD_PORT=8013
+    networks:
+      - feature-flag-conf
+networks:
+  feature-flag-conf:
